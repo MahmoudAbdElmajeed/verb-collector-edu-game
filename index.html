@@ -1,0 +1,2641 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>صائد الأفعال وعلاماتها</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #140e1f;
+      color: #fff8eb;
+    }
+
+    /* =========================================================================
+       شريط التمرير المخصص المتناغم مع ثيم اللعبة (الخشبي الذهبي)
+       ========================================================================= */
+    .themed-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: #f59e0b #2a1810;
+    }
+
+    .themed-scroll::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    .themed-scroll::-webkit-scrollbar-track {
+      background: linear-gradient(180deg, #2d180e, #1c0f09);
+      border-radius: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .themed-scroll::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 55%, #b45309 100%);
+      border-radius: 12px;
+      border: 2px solid #2d180e;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .themed-scroll::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #fef08a 0%, #fbbf24 50%, #d97706 100%);
+    }
+
+    #game-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       القائمة الرئيسية بأسلوب الألعاب العالمية (أزرار رأسية ثلاثية الأبعاد)
+       ========================================================================= */
+    #start-screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.18) 0%, rgba(15, 10, 28, 0.65) 100%);
+    }
+
+    .logo-wrap {
+      text-align: center;
+      margin-bottom: 18px;
+      animation: floatLogo 3.2s ease-in-out infinite;
+    }
+
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .logo-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fffbeb;
+      font-size: 0.85rem;
+      font-weight: 900;
+      padding: 4px 16px;
+      border-radius: 999px;
+      border: 2px solid #fef08a;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      margin-bottom: 8px;
+      letter-spacing: 0.4px;
+    }
+
+    .arcade-title {
+      font-size: clamp(2.1rem, 5vw, 3.5rem);
+      font-weight: 900;
+      line-height: 1.15;
+      color: #fde047;
+      text-shadow:
+        0 3px 0 #b45309,
+        0 6px 0 #78350f,
+        0 10px 22px rgba(0, 0, 0, 0.65);
+      -webkit-text-stroke: 1.5px #451a03;
+    }
+
+    .pro-tagline {
+      margin: 10px auto 0;
+      font-size: clamp(0.92rem, 1.7vw, 1.1rem);
+      font-weight: 700;
+      color: #fef3c7;
+      background: rgba(28, 17, 10, 0.72);
+      border: 1.5px solid rgba(251, 191, 36, 0.4);
+      padding: 8px 20px;
+      border-radius: 16px;
+      max-width: 560px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+    }
+
+    .vertical-menu {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 13px;
+      width: 100%;
+      max-width: 340px;
+      margin-top: 8px;
+    }
+
+    .game-menu-btn {
+      position: relative;
+      width: 100%;
+      padding: 12px 20px;
+      border-radius: 22px;
+      font-size: 1.18rem;
+      font-weight: 900;
+      color: #fffbeb;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      overflow: hidden;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45), 0 4px 8px rgba(0, 0, 0, 0.35);
+      letter-spacing: 0.3px;
+    }
+
+    .game-menu-btn::before {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 12px;
+      right: 12px;
+      height: 42%;
+      border-radius: 16px 16px 10px 10px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.05) 100%);
+      pointer-events: none;
+    }
+
+    .game-menu-btn::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      pointer-events: none;
+    }
+
+    .btn-icon-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.24);
+      border: 2px solid rgba(255, 255, 255, 0.38);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .game-menu-btn:hover {
+      transform: scale(1.04) translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .game-menu-btn:active {
+      transform: scale(0.97) translateY(3px);
+    }
+
+    .btn-play-main {
+      background:
+        repeating-linear-gradient(-45deg, rgba(255,255,255,0.06) 0 10px, transparent 10px 20px),
+        linear-gradient(180deg, #4ade80 0%, #22c55e 48%, #15803d 100%);
+      border: 3px solid #dcfce7;
+      border-bottom: 8px solid #14532d;
+      box-shadow:
+        0 12px 26px rgba(0, 0, 0, 0.5),
+        0 0 24px rgba(74, 222, 128, 0.42),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.22);
+      font-size: 1.32rem;
+      padding: 13px 22px;
+    }
+
+    .btn-wood-amber {
+      background:
+        repeating-linear-gradient(90deg, rgba(120,53,15,0.12) 0 18px, rgba(254,240,138,0.06) 18px 36px),
+        linear-gradient(180deg, #fcd34d 0%, #f59e0b 48%, #b45309 100%);
+      border: 3px solid #fef3c7;
+      border-bottom: 8px solid #78350f;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45), inset 0 -3px 0 rgba(69, 26, 3, 0.28);
+    }
+
+    .btn-wood-blue {
+      background:
+        repeating-linear-gradient(-45deg, rgba(255,255,255,0.05) 0 10px, transparent 10px 20px),
+        linear-gradient(180deg, #38bdf8 0%, #0ea5e9 48%, #0369a1 100%);
+      border: 3px solid #e0f2fe;
+      border-bottom: 8px solid #0c4a6e;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45), inset 0 -3px 0 rgba(7, 89, 133, 0.3);
+    }
+
+    .btn-wood-purple {
+      background:
+        repeating-linear-gradient(-45deg, rgba(255,255,255,0.05) 0 10px, transparent 10px 20px),
+        linear-gradient(180deg, #c084fc 0%, #9333ea 48%, #6b21a8 100%);
+      border: 3px solid #f3e8ff;
+      border-bottom: 8px solid #4c1d95;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45), inset 0 -3px 0 rgba(59, 7, 100, 0.3);
+    }
+
+    .menu-footer-note {
+      margin-top: 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fef08a;
+      background: rgba(24, 14, 8, 0.72);
+      padding: 7px 18px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(253, 224, 71, 0.35);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    /* =========================================================================
+       شريط المعلومات العلوي أثناء اللعب (HUD)
+       ========================================================================= */
+    #hud {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      pointer-events: auto;
+    }
+
+    .hud-pill {
+      background: linear-gradient(180deg, #6e3d1c 0%, #3d1e0c 100%);
+      border: 2.5px solid #fbbf24;
+      border-bottom: 5px solid #241005;
+      border-radius: 18px;
+      padding: 5px 14px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.22);
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .hud-pill .lbl {
+      color: #fde68a;
+      font-size: 0.78rem;
+    }
+
+    .hud-pill .val {
+      color: #ffffff;
+      font-size: 1.08rem;
+      text-shadow: 0 2px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    #mission-banner {
+      background: linear-gradient(180deg, #fbbf24 0%, #ea580c 72%, #c2410c 100%);
+      border: 3px solid #fef9c3;
+      border-bottom: 6px solid #7c2d12;
+      border-radius: 22px;
+      padding: 6px 24px;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.4);
+      animation: pulseMission 2.2s infinite ease-in-out;
+      pointer-events: auto;
+    }
+
+    @keyframes pulseMission {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    #mission-env {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fef9c3;
+      opacity: 0.95;
+    }
+
+    #mission-prompt {
+      font-size: clamp(1rem, 2vw, 1.32rem);
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .icon-btn {
+      background: linear-gradient(180deg, #7c4520, #43210d);
+      border: 2.5px solid #fde047;
+      border-bottom: 5px solid #241005;
+      color: #fff;
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.18rem;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    .icon-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+    .icon-btn:active { transform: scale(0.93) translateY(2px); }
+
+    /* =========================================================================
+       القائمة الجانبية لحصيلة الأفعال والعلامات الصحيحة
+       ========================================================================= */
+    #collected-panel {
+      position: absolute;
+      top: 92px;
+      left: 14px;
+      width: 215px;
+      max-height: calc(100vh - 200px);
+      background: linear-gradient(180deg, rgba(61, 30, 12, 0.92), rgba(34, 15, 6, 0.94));
+      border: 3px solid #fbbf24;
+      border-bottom: 6px solid #1c0c04;
+      border-radius: 22px;
+      padding: 10px;
+      z-index: 18;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+    }
+
+    .collected-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 2px dashed rgba(251, 191, 36, 0.35);
+    }
+
+    .collected-header h3 {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #fde047;
+    }
+
+    .collected-count {
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 900;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #dcfce7;
+    }
+
+    #collected-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-left: 4px;
+      min-height: 60px;
+    }
+
+    .collected-empty {
+      font-size: 0.82rem;
+      color: #fed7aa;
+      text-align: center;
+      padding: 14px 6px;
+      opacity: 0.8;
+    }
+
+    .collected-item {
+      background: linear-gradient(90deg, rgba(34, 197, 94, 0.22), rgba(21, 128, 61, 0.35));
+      border: 1.5px solid rgba(134, 239, 172, 0.55);
+      border-radius: 12px;
+      padding: 5px 10px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #f0fdf4;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      animation: popItem 0.25s ease-out;
+    }
+
+    @keyframes popItem {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* =========================================================================
+       شاشة التحدي والعد التنازلي لمدة 7 ثوان قبل بدء كل مستوى
+       ========================================================================= */
+    #countdown-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(20, 12, 34, 0.55) 0%, rgba(10, 6, 18, 0.82) 100%);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 28;
+    }
+
+    .countdown-card {
+      background: linear-gradient(180deg, #522c15 0%, #2c1509 100%);
+      border: 4px solid #fde047;
+      border-bottom: 9px solid #1b0c04;
+      border-radius: 30px;
+      max-width: 520px;
+      width: 100%;
+      padding: 24px 28px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 35px rgba(251, 191, 36, 0.25);
+      animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .countdown-env-badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.22);
+      border: 2px solid #7dd3fc;
+      color: #e0f2fe;
+      font-size: 0.92rem;
+      font-weight: 800;
+      padding: 4px 16px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .countdown-level-label {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: #fed7aa;
+      margin-bottom: 6px;
+    }
+
+    .countdown-mission-box {
+      background: linear-gradient(180deg, #f59e0b 0%, #c2410c 100%);
+      border: 3px solid #fef08a;
+      border-bottom: 6px solid #7c2d12;
+      border-radius: 20px;
+      padding: 12px 18px;
+      margin: 10px 0 12px;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+    }
+
+    .countdown-tip {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fef3c7;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1.5px dashed rgba(253, 224, 71, 0.4);
+      border-radius: 14px;
+      padding: 9px 14px;
+      margin-bottom: 16px;
+      line-height: 1.55;
+    }
+
+    .countdown-circle-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .countdown-svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+
+    .countdown-ring-bg {
+      fill: rgba(0, 0, 0, 0.35);
+      stroke: rgba(255, 255, 255, 0.16);
+      stroke-width: 9;
+    }
+
+    .countdown-ring-progress {
+      fill: none;
+      stroke: #fde047;
+      stroke-width: 9;
+      stroke-linecap: round;
+      stroke-dasharray: 295.3;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.1s linear;
+    }
+
+    #countdown-number {
+      position: relative;
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 3px 0 #78350f, 0 6px 14px rgba(0, 0, 0, 0.55);
+      line-height: 1;
+    }
+
+    .countdown-hint-ready {
+      font-size: 0.88rem;
+      color: #fde68a;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       النوافذ المنبثقة (اختيار المستوى، الدليل، الإيقاف، النتيجة النهائية)
+       ========================================================================= */
+    .overlay-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(12, 7, 22, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 40;
+    }
+
+    .wooden-card {
+      background: linear-gradient(180deg, #522c15 0%, #2a1308 100%);
+      border: 4px solid #fbbf24;
+      border-bottom: 9px solid #1a0b04;
+      border-radius: 30px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px 26px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      animation: modalPop 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes modalPop {
+      0% { transform: scale(0.88); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .card-title {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 3px 0 #78350f;
+      margin-bottom: 8px;
+    }
+
+    .card-desc {
+      font-size: 0.98rem;
+      color: #fef3c7;
+      margin-bottom: 18px;
+      line-height: 1.6;
+    }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .level-tile {
+      background: linear-gradient(180deg, #6e3d1c, #3d1e0c);
+      border: 2.5px solid #fbbf24;
+      border-bottom: 6px solid #241005;
+      border-radius: 18px;
+      padding: 12px 10px;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
+      text-align: center;
+      color: #fffbeb;
+    }
+
+    .level-tile:hover {
+      transform: translateY(-3px) scale(1.02);
+      filter: brightness(1.12);
+    }
+
+    .level-tile .lv-num {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #fde047;
+    }
+
+    .level-tile .lv-env {
+      font-size: 1rem;
+      font-weight: 900;
+      margin: 4px 0;
+    }
+
+    .level-tile .lv-task {
+      font-size: 0.82rem;
+      color: #fed7aa;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+      text-align: right;
+    }
+
+    .guide-box {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1.5px solid rgba(251, 191, 36, 0.35);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .guide-box h4 {
+      font-size: 1rem;
+      font-weight: 900;
+      margin-bottom: 5px;
+    }
+
+    .guide-box p {
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: #fef3c7;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-pill {
+      background: rgba(0, 0, 0, 0.32);
+      border: 2px solid rgba(251, 191, 36, 0.4);
+      border-radius: 18px;
+      padding: 12px 8px;
+    }
+
+    .stat-pill .num {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: #fde047;
+    }
+
+    .stat-pill .lbl {
+      font-size: 0.82rem;
+      color: #fed7aa;
+      font-weight: 700;
+    }
+
+    .mistakes-box {
+      background: rgba(20, 8, 4, 0.65);
+      border: 2px solid rgba(248, 113, 113, 0.45);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      text-align: right;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .mistakes-box h4 {
+      color: #fca5a5;
+      font-size: 1rem;
+      margin-bottom: 8px;
+    }
+
+    .mistake-row {
+      background: rgba(239, 68, 68, 0.14);
+      border-right: 4px solid #f87171;
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 7px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: #fee2e2;
+    }
+
+    /* =========================================================================
+       أزرار التحكم باللمس للشاشات الذكية والهواتف
+       ========================================================================= */
+    #touch-controls {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 16;
+    }
+
+    .touch-dir-group {
+      display: flex;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .touch-btn {
+      pointer-events: auto;
+      width: 66px;
+      height: 66px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(124, 69, 32, 0.9), rgba(67, 33, 13, 0.94));
+      border: 3px solid #fde047;
+      border-bottom: 6px solid #241005;
+      color: #fffbeb;
+      font-size: 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.42), inset 0 2px 0 rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .touch-btn-jump {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #4ade80, #15803d);
+      border: 3px solid #dcfce7;
+      border-bottom: 6px solid #14532d;
+      font-size: 1.45rem;
+      flex-direction: column;
+    }
+
+    .touch-btn-jump span {
+      font-size: 0.72rem;
+      font-weight: 900;
+      margin-top: -4px;
+    }
+
+    .touch-btn:active, .touch-btn.active {
+      filter: brightness(1.15);
+      transform: scale(0.92) translateY(3px);
+    }
+
+    @media (max-width: 768px) {
+      #collected-panel {
+        width: 155px;
+        top: 112px;
+        max-height: calc(100vh - 230px);
+        padding: 8px;
+      }
+      .collected-header h3 { font-size: 0.82rem; }
+      .collected-item { font-size: 0.78rem; padding: 4px 7px; }
+      .hud-pill { padding: 4px 10px; font-size: 0.82rem; }
+      #mission-banner { padding: 5px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- شريط المعلومات العلوي أثناء اللعب -->
+    <div id="hud" class="hidden">
+      <div class="hud-group">
+        <div class="hud-pill">
+          <span class="lbl">النقاط</span>
+          <span class="val" id="hud-score">0</span>
+        </div>
+        <div class="hud-pill">
+          <span class="lbl">القلوب</span>
+          <span class="val" id="hud-lives">❤️❤️❤️</span>
+        </div>
+        <div class="hud-pill" id="combo-pill" style="display: none;">
+          <span class="lbl">تتابع</span>
+          <span class="val" id="hud-combo" style="color: #fde047;">x2</span>
+        </div>
+      </div>
+
+      <div id="mission-banner">
+        <div id="mission-env">🏠 ساحة المنزل الريفية • المستوى 1</div>
+        <div id="mission-prompt">التقط: الفعل الماضي ⏳</div>
+      </div>
+
+      <div class="hud-group">
+        <div class="hud-pill">
+          <span class="lbl">الوقت</span>
+          <span class="val" id="hud-time">28</span>
+        </div>
+        <button class="icon-btn" id="btn-mute" title="كتم/تفعيل الصوت">🔊</button>
+        <button class="icon-btn" id="btn-pause" title="إيقاف مؤقت">⏸️</button>
+      </div>
+    </div>
+
+    <!-- القائمة الجانبية لحصيلة الأفعال والعلامات الصحيحة -->
+    <aside id="collected-panel" class="hidden">
+      <div class="collected-header">
+        <h3>🧺 حصيلتك الصحيحة</h3>
+        <span class="collected-count" id="collected-count">0</span>
+      </div>
+      <div id="collected-list" class="themed-scroll">
+        <div class="collected-empty">التقط الإجابات الصحيحة لتظهر هنا!</div>
+      </div>
+    </aside>
+
+    <!-- شاشة التحدي والعد التنازلي لمدة 7 ثوان قبل بدء كل مستوى -->
+    <div id="countdown-overlay" class="hidden">
+      <div class="countdown-card">
+        <div class="countdown-env-badge" id="cd-env">بيئة اللعب: 🏠 ساحة المنزل الريفية</div>
+        <div class="countdown-level-label" id="cd-level">المستوى 1 من 6 — استعد للتحدي!</div>
+        <div class="countdown-mission-box" id="cd-mission">التقط: الفعل الماضي ⏳</div>
+        <div class="countdown-tip" id="cd-tip">تذكّر: الفعل الماضي يدل على حدث وقع وانتهى مثل (كَتَبَ، قَرَأَ، نَجَحَ).</div>
+
+        <div class="countdown-circle-wrap">
+          <svg class="countdown-svg" viewBox="0 0 112 112">
+            <circle class="countdown-ring-bg" cx="56" cy="56" r="47"></circle>
+            <circle class="countdown-ring-progress" id="cd-ring" cx="56" cy="56" r="47"></circle>
+          </svg>
+          <div id="countdown-number">7</div>
+        </div>
+
+        <div class="countdown-hint-ready">ركّز على المطلوب جيدًا... سيبدأ السقوط بعد انتهاء العدّ!</div>
+        <div class="vertical-menu" style="margin: 0 auto; max-width: 230px;">
+          <button class="game-menu-btn btn-play-main" id="btn-skip-countdown" style="padding: 10px 18px; font-size: 1.05rem;">
+            <span>⚡</span>
+            <span>ابدأ الآن فورًا</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- أزرار التحكم باللمس (يمين + يسار + قفز) -->
+    <div id="touch-controls" class="hidden">
+      <div class="touch-dir-group">
+        <button class="touch-btn" id="touch-right" aria-label="يمين">➡️</button>
+        <button class="touch-btn" id="touch-left" aria-label="يسار">⬅️</button>
+      </div>
+      <button class="touch-btn touch-btn-jump" id="touch-jump" aria-label="قفز">
+        ⬆️
+        <span>قفز</span>
+      </button>
+    </div>
+
+    <!-- القائمة الرئيسية بأسلوب الألعاب العالمية -->
+    <div id="start-screen">
+      <div class="logo-wrap">
+        <span class="logo-badge">🐾 مغامرة النحو التفاعلية • 6 عوالم متجددة</span>
+        <h1 class="arcade-title">صائد الأفعال وعلاماتها</h1>
+        <p class="pro-tagline">
+          ساعد القط المغامر في سباق مع الزمن لجمع الأفعال وعلاماتها عبر 6 عوالم شيّقة... واقفز لتتجنّب البيض الساقط والفخاخ!
+        </p>
+      </div>
+
+      <div class="vertical-menu">
+        <button class="game-menu-btn btn-play-main" id="btn-start">
+          <span class="btn-icon-badge">▶</span>
+          <span>ابدأ المغامرة</span>
+        </button>
+        <button class="game-menu-btn btn-wood-amber" id="btn-open-levels">
+          <span class="btn-icon-badge">🗺️</span>
+          <span>اختيار المستوى والعالم</span>
+        </button>
+        <button class="game-menu-btn btn-wood-blue" id="btn-open-guide">
+          <span class="btn-icon-badge">📖</span>
+          <span>دليل الأفعال وكيف تلعب</span>
+        </button>
+        <button class="game-menu-btn btn-wood-purple" id="btn-menu-mute">
+          <span class="btn-icon-badge" id="menu-mute-icon">🔊</span>
+          <span id="menu-mute-label">الصوت: مفعّل</span>
+        </button>
+      </div>
+
+      <div class="menu-footer-note">
+        🎮 تحرّك بالأسهم ⬅️ ➡️ • ⬆️ أو (مسافة) للقفز وتخطّي البيض والفخاخ!
+      </div>
+    </div>
+
+    <!-- نافذة اختيار المستوى والعالم -->
+    <div id="levels-modal" class="overlay-modal hidden">
+      <div class="wooden-card themed-scroll">
+        <h2 class="card-title">🗺️ اختر العالم والمستوى</h2>
+        <p class="card-desc">لكل مستوى بيئة بصرية مختلفة وتحدٍّ نحوي متصاعد الصعوبة مع زيادة سقوط البيض!</p>
+        <div class="levels-grid" id="levels-grid"></div>
+        <div class="vertical-menu" style="margin: 0 auto; max-width: 240px;">
+          <button class="game-menu-btn btn-wood-amber" id="btn-close-levels">العودة للقائمة ↩️</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- نافذة دليل الأفعال وكيفية اللعب -->
+    <div id="guide-modal" class="overlay-modal hidden">
+      <div class="wooden-card themed-scroll">
+        <h2 class="card-title">📖 دليل المغامر النحوي</h2>
+        <p class="card-desc">
+          حرّك القط يمينًا ويسارًا بالأسهم ⬅️ ➡️ واضغط <strong>⬆️ أو مفتاح المسافة (Space) للقفز</strong> وتخطّي العناصر التي لا تريدها، وراقب <strong>قائمة حصيلتك الجانبية</strong>!
+        </p>
+
+        <div class="guide-grid">
+          <div class="guide-box">
+            <h4 style="color: #7dd3fc;">⏳ الفعل الماضي</h4>
+            <p>يدل على حدث مضى. علاماته: <strong>تاء الفاعل (تُ/تَ/تِ)</strong> و<strong>تاء التأنيث الساكنة (تْ)</strong>.</p>
+          </div>
+          <div class="guide-box">
+            <h4 style="color: #4ade80;">⚡ الفعل المضارع</h4>
+            <p>يدل على الحاضر أو المستقبل. علاماته: <strong>لَمْ، لَنْ، السين (سَـ)، سَوْفَ</strong>.</p>
+          </div>
+          <div class="guide-box">
+            <h4 style="color: #fde047;">🎯 فعل الأمر</h4>
+            <p>يدل على طلب حدوث الفعل. علاماته: <strong>الدلالة على الطلب + قبول ياء المخاطبة ونون التوكيد</strong>.</p>
+          </div>
+        </div>
+
+        <div class="guide-box" style="margin-bottom: 18px; text-align: right;">
+          <h4 style="color: #fb923c;">🥚 احذر البيض والفخاخ!</h4>
+          <p>
+            • <strong>البيضة الساقطة (🥚):</strong> إذا التقطتها تفقس فوق رأس القط وتخصم <strong>10 نقاط</strong> بسيطة، ويزداد عددها مع كل مستوى!<br/>
+            • <strong>النجمة الذهبية (⭐):</strong> تمنحك <strong>+50 نقطة</strong> ودرع حماية مؤقتًا.<br/>
+            • <strong>البطاقة الخاطئة:</strong> تنقص قلبًا وتُحفظ في ملخص المراجعة بنهاية الجولة.
+          </p>
+        </div>
+
+        <div class="vertical-menu" style="margin: 0 auto; max-width: 240px;">
+          <button class="game-menu-btn btn-play-main" id="btn-close-guide">فهمت، لننطلق! 🚀</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- نافذة الإيقاف المؤقت -->
+    <div id="pause-screen" class="overlay-modal hidden">
+      <div class="wooden-card themed-scroll" style="max-width: 390px;">
+        <h2 class="card-title">⏸️ استراحة المغامر</h2>
+        <div id="pause-mission-reminder" style="background: rgba(245, 158, 11, 0.22); border: 2px solid #f59e0b; border-radius: 16px; padding: 10px; font-weight: 900; font-size: 1.12rem; color: #fde047; margin-bottom: 18px;">
+          التقط: الفعل الماضي
+        </div>
+        <div class="vertical-menu" style="margin: 0 auto;">
+          <button class="game-menu-btn btn-play-main" id="btn-resume">متابعة اللعب ▶️</button>
+          <button class="game-menu-btn btn-wood-amber" id="btn-restart-pause">إعادة من البداية 🔄</button>
+          <button class="game-menu-btn btn-wood-blue" id="btn-back-menu-pause">القائمة الرئيسية 🏠</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- شاشة النتيجة النهائية مع شريط التمرير الملون -->
+    <div id="end-screen" class="overlay-modal hidden">
+      <div class="wooden-card themed-scroll">
+        <div id="end-emoji" style="font-size: 3.3rem; margin-bottom: 4px;">🏆</div>
+        <h2 class="card-title" id="end-title">أحسنت يا بطل النحو!</h2>
+        <p class="card-desc" id="end-subtitle">لقد أتممت جميع العوالم والتحديات بنجاح باهر.</p>
+
+        <div class="stats-row">
+          <div class="stat-pill">
+            <div class="num" id="final-score">0</div>
+            <div class="lbl">مجموع النقاط</div>
+          </div>
+          <div class="stat-pill">
+            <div class="num" id="final-accuracy">100%</div>
+            <div class="lbl">دقة الإجابات</div>
+          </div>
+          <div class="stat-pill">
+            <div class="num" id="final-caught">0</div>
+            <div class="lbl">إجابات صحيحة</div>
+          </div>
+        </div>
+
+        <div id="mistakes-container" class="mistakes-box themed-scroll hidden">
+          <h4>📌 مفاهيم يجدر مراجعتها:</h4>
+          <div id="mistakes-items"></div>
+        </div>
+
+        <div class="vertical-menu" style="margin: 0 auto; max-width: 280px;">
+          <button class="game-menu-btn btn-play-main" id="btn-replay">العب مجددًا 🔄</button>
+          <button class="game-menu-btn btn-wood-amber" id="btn-back-menu-end">القائمة الرئيسية 🏠</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. بنك المحتوى التعليمي (الأفعال وعلاماتها)
+     * ============================================================================
+     */
+    const EDUCATIONAL_BANK = {
+      verbs: {
+        past: [
+          { text: "كَتَبَ", hint: "فعل ماضٍ (حدث وانتهى)" },
+          { text: "انْتَصَرَ", hint: "فعل ماضٍ" },
+          { text: "تَعَلَّمَ", hint: "فعل ماضٍ" },
+          { text: "سَافَرَتْ", hint: "فعل ماضٍ اتصلت به تاء التأنيث" },
+          { text: "فَهِمْتُ", hint: "فعل ماضٍ اتصلت به تاء الفاعل" },
+          { text: "أَكْرَمَ", hint: "فعل ماضٍ" },
+          { text: "اسْتَغْفَرَ", hint: "فعل ماضٍ" },
+          { text: "قَرَأَ", hint: "فعل ماضٍ" },
+          { text: "ذَهَبُوا", hint: "فعل ماضٍ" },
+          { text: "نَجَحَ", hint: "فعل ماضٍ" }
+        ],
+        present: [
+          { text: "يَكْتُبُ", hint: "فعل مضارع (يحدث الآن)" },
+          { text: "نَتَعَلَّمُ", hint: "فعل مضارع" },
+          { text: "تَقْرَأُ", hint: "فعل مضارع" },
+          { text: "أَجْتَهِدُ", hint: "فعل مضارع" },
+          { text: "يُسَافِرُونَ", hint: "فعل مضارع من الأفعال الخمسة" },
+          { text: "تُرَتِّبِينَ", hint: "فعل مضارع" },
+          { text: "يَسْتَمِعُ", hint: "فعل مضارع" },
+          { text: "نَبْنِي", hint: "فعل مضارع" },
+          { text: "يُشَارِكُ", hint: "فعل مضارع" },
+          { text: "تَفْهَمُ", hint: "فعل مضارع" }
+        ],
+        imperative: [
+          { text: "اكْتُبْ", hint: "فعل أمر (يدل على الطلب)" },
+          { text: "اجْتَهِدْ", hint: "فعل أمر" },
+          { text: "تَعَلَّمْ", hint: "فعل أمر" },
+          { text: "اقْرَئِي", hint: "فعل أمر اتصلت به ياء المخاطبة" },
+          { text: "حَافِظُوا", hint: "فعل أمر" },
+          { text: "اسْتَمِعْ", hint: "فعل أمر" },
+          { text: "سَاعِدْ", hint: "فعل أمر" },
+          { text: "قُلْ", hint: "فعل أمر" },
+          { text: "انْطَلِقْ", hint: "فعل أمر" },
+          { text: "تَأَمَّلْ", hint: "فعل أمر" }
+        ]
+      },
+      signs: {
+        past: [
+          { text: "تاء الفاعل (تُ / تَ / تِ)", hint: "من علامات الفعل الماضي" },
+          { text: "تاء التأنيث الساكنة (تْ)", hint: "من علامات الفعل الماضي" },
+          { text: "قبول (تاء الفاعل)", hint: "علامة تميز الماضي مثل: قَرَأْتُ" },
+          { text: "قبول (تاء التأنيث)", hint: "علامة تميز الماضي مثل: كَتَبَتْ" },
+          { text: "قَدْ + فعل مضى", hint: "تُميّز الماضي المحقق" }
+        ],
+        present: [
+          { text: "دخول (لَمْ)", hint: "لَمْ الجازمة تدخل على المضارع فقط" },
+          { text: "دخول (لَنْ)", hint: "لَنْ الناصبة تدخل على المضارع فقط" },
+          { text: "السين (سَـ)", hint: "حرف استقبال خاص بالمضارع" },
+          { text: "سَوْفَ", hint: "حرف تسويف خاص بالمضارع" },
+          { text: "ياء المخاطبة دون طلب", hint: "مثل: تَكْتُبِينَ (مضارع)" }
+        ],
+        imperative: [
+          { text: "الطلب + ياء المخاطبة", hint: "علامتا فعل الأمر معًا مثل: اكْتُبِي" },
+          { text: "الطلب + نون التوكيد", hint: "علامة فعل الأمر مثل: اجْتَهِدَنَّ" },
+          { text: "الدلالة على الطلب بذاته", hint: "ركن أساسي في علامة فعل الأمر" },
+          { text: "قبول ياء المخاطبة مع الأمر", hint: "مثل: اسْمَعِي، افْهَمِي" }
+        ]
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 2. المستويات الستة: بيئات متنوعة + تصاعد تدريجي في سقوط البيض والسرعة
+     * ============================================================================
+     */
+    const LEVELS = [
+      {
+        level: 1,
+        envId: "barn",
+        envName: "🏠 ساحة المنزل الريفية",
+        mode: "verbs",
+        targetType: "past",
+        promptText: "التقط: الفعل الماضي ⏳",
+        tip: "تذكّر: الفعل الماضي يدل على حدث وقع وانتهى في الزمن الماضي، مثل: (كَتَبَ، نَجَحَ، سَافَرَتْ).",
+        duration: 28,
+        spawnInterval: 1.32,
+        fallSpeedMin: 135,
+        fallSpeedMax: 185,
+        eggChance: 0.14,
+        eggBurstMax: 1,
+        starChance: 0.10
+      },
+      {
+        level: 2,
+        envId: "forest",
+        envName: "🌲 الغابة المسحورة",
+        mode: "signs",
+        targetType: "past",
+        promptText: "التقط: علامات الفعل الماضي 🏷️",
+        tip: "تذكّر: من أبرز علامات الفعل الماضي قبوله (تاء الفاعل) و(تاء التأنيث الساكنة).",
+        duration: 30,
+        spawnInterval: 1.28,
+        fallSpeedMin: 145,
+        fallSpeedMax: 195,
+        eggChance: 0.20,
+        eggBurstMax: 1,
+        starChance: 0.10
+      },
+      {
+        level: 3,
+        envId: "farm",
+        envName: "🚜 المزرعة المشمسة",
+        mode: "verbs",
+        targetType: "present",
+        promptText: "التقط: الفعل المضارع ⚡",
+        tip: "تذكّر: الفعل المضارع يدل على حدث يقع الآن أو في المستقبل، مثل: (يَكْتُبُ، نَتَعَلَّمُ، أَجْتَهِدُ).",
+        duration: 30,
+        spawnInterval: 1.18,
+        fallSpeedMin: 160,
+        fallSpeedMax: 215,
+        eggChance: 0.25,
+        eggBurstMax: 2,
+        starChance: 0.11
+      },
+      {
+        level: 4,
+        envId: "beach",
+        envName: "🏝️ شاطئ الجزيرة",
+        mode: "signs",
+        targetType: "present",
+        promptText: "التقط: علامات الفعل المضارع 🔍",
+        tip: "تذكّر: يقبل الفعل المضارع دخول (لَمْ، لَنْ، السين سَـ، سَوْفَ) عليه.",
+        duration: 32,
+        spawnInterval: 1.16,
+        fallSpeedMin: 170,
+        fallSpeedMax: 225,
+        eggChance: 0.30,
+        eggBurstMax: 2,
+        starChance: 0.11
+      },
+      {
+        level: 5,
+        envId: "desert",
+        envName: "🏜️ واحة الصحراء الذهبية",
+        mode: "verbs",
+        targetType: "imperative",
+        promptText: "التقط: فعل الأمر 🎯",
+        tip: "تذكّر: فعل الأمر يدل على طلب حدوث الفعل في المستقبل، مثل: (اكْتُبْ، اجْتَهِدْ، سَاعِدْ).",
+        duration: 32,
+        spawnInterval: 1.08,
+        fallSpeedMin: 180,
+        fallSpeedMax: 240,
+        eggChance: 0.35,
+        eggBurstMax: 2,
+        starChance: 0.12
+      },
+      {
+        level: 6,
+        envId: "castle",
+        envName: "🏰 قلعة السحاب السحرية",
+        mode: "signs",
+        targetType: "imperative",
+        promptText: "التقط: علامات فعل الأمر 🏆",
+        tip: "تذكّر: علامة فعل الأمر هي الدلالة على الطلب بذاته مع قبول (ياء المخاطبة) أو (نون التوكيد).",
+        duration: 35,
+        spawnInterval: 1.02,
+        fallSpeedMin: 190,
+        fallSpeedMax: 255,
+        eggChance: 0.40,
+        eggBurstMax: 3,
+        starChance: 0.13
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 3. محرك الصوتيات والموسيقى التفاعلية (Web Audio API)
+     * ============================================================================
+     */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.musicTimer = null;
+        this.noteIndex = 0;
+        this.melody = [330, 392, 440, 523.25, 440, 392, 330, 293.66];
+      }
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume();
+          }
+        } catch (e) {
+          // تجاهل أي خطأ صوتي بصمت
+        }
+      }
+
+      playTone(freq, type, duration, volume = 0.16, slideTo = null) {
+        if (this.muted || !this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const now = this.ctx.currentTime;
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+          }
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      }
+
+      playCorrect(combo = 1) {
+        const boost = Math.min(combo * 35, 210);
+        this.playTone(523.25 + boost, "triangle", 0.11, 0.18, 659.25 + boost);
+        setTimeout(() => this.playTone(783.99 + boost, "sine", 0.15, 0.16), 70);
+      }
+
+      playWrong() {
+        this.playTone(210, "sawtooth", 0.24, 0.15, 115);
+      }
+
+      playEggSplat() {
+        this.playTone(280, "square", 0.12, 0.13, 120);
+        setTimeout(() => this.playTone(160, "triangle", 0.14, 0.12, 85), 65);
+      }
+
+      playStar() {
+        this.playTone(659.25, "sine", 0.1, 0.16);
+        setTimeout(() => this.playTone(880, "sine", 0.12, 0.16), 80);
+        setTimeout(() => this.playTone(1174.66, "triangle", 0.22, 0.18), 160);
+      }
+
+      playLevelUp() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => setTimeout(() => this.playTone(n, "triangle", 0.18, 0.18), i * 100));
+      }
+
+      playTick() {
+        this.playTone(880, "sine", 0.05, 0.09);
+      }
+
+      playJump() {
+        this.playTone(300, "sine", 0.14, 0.15, 620);
+      }
+
+      playCountdownGo() {
+        this.playTone(587.33, "triangle", 0.12, 0.18);
+        setTimeout(() => this.playTone(880, "triangle", 0.22, 0.2), 90);
+      }
+
+      playClick() {
+        this.playTone(600, "triangle", 0.06, 0.12, 760);
+      }
+
+      startMusic() {
+        this.stopMusic();
+        if (this.muted) return;
+        this.musicTimer = setInterval(() => {
+          if (this.muted || gameState.status !== "playing") return;
+          const freq = this.melody[this.noteIndex % this.melody.length];
+          this.playTone(freq, "sine", 0.16, 0.045);
+          this.noteIndex++;
+        }, 360);
+      }
+
+      stopMusic() {
+        if (this.musicTimer) {
+          clearInterval(this.musicTimer);
+          this.musicTimer = null;
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.muted) this.stopMusic();
+        else if (gameState.status === "playing") this.startMusic();
+        return this.muted;
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    /**
+     * ============================================================================
+     * 4. إعداد اللوحة (Canvas) وحالة اللعبة وشخصية القط
+     * ============================================================================
+     */
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // دعم roundRect في المتصفحات القديمة إن لزم
+    if (!ctx.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+        const radius = typeof r === "number" ? r : 8;
+        this.beginPath();
+        this.moveTo(x + radius, y);
+        this.lineTo(x + w - radius, y);
+        this.quadraticCurveTo(x + w, y, x + w, y + radius);
+        this.lineTo(x + w, y + h - radius);
+        this.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+        this.lineTo(x + radius, y + h);
+        this.quadraticCurveTo(x, y + h, x, y + h - radius);
+        this.lineTo(x, y + radius);
+        this.quadraticCurveTo(x, y, x + radius, y);
+        this.closePath();
+      };
+    }
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let lastTime = 0;
+
+    function getGroundHeight() {
+      return Math.max(82, Math.min(115, height * 0.14));
+    }
+
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+      if (player.isGrounded) {
+        player.y = height - getGroundHeight() - player.height;
+      }
+      player.x = Math.max(64, Math.min(width - 64, player.x));
+    }
+
+    const gameState = {
+      status: "start", // start, countdown, playing, paused, gameover, victory
+      levelIndex: 0,
+      score: 0,
+      lives: 3,
+      maxLives: 3,
+      combo: 0,
+      maxCombo: 0,
+      correctCount: 0,
+      totalAttempts: 0,
+      timeLeft: 28,
+      countdownLeft: 0,
+      lastCountdownSec: 8,
+      spawnTimer: 0,
+      shakeTime: 0,
+      shakeIntensity: 0,
+      mistakes: [],
+      collectedInLevel: [],
+      lastSecondTick: 99
+    };
+
+    const player = {
+      x: width / 2,
+      y: height - 180,
+      width: 96,
+      height: 92,
+      vx: 0,
+      vy: 0,
+      gravity: 1650,
+      jumpVelocity: -640,
+      isGrounded: true,
+      maxSpeed: 660,
+      accel: 3700,
+      friction: 2700,
+      facing: 1,
+      animTime: 0,
+      catchBounce: 0,
+      shieldTimer: 0,
+      eggSplatTimer: 0,
+      expression: "happy",
+      exprTimer: 0
+    };
+
+    let fallingItems = [];
+    let particles = [];
+    let floatingTexts = [];
+    let clouds = Array.from({ length: 6 }, (_, i) => ({
+      x: (i * 260) % Math.max(800, window.innerWidth),
+      y: 75 + (i % 3) * 58,
+      scale: 0.7 + (i % 3) * 0.25,
+      speed: 14 + (i % 4) * 7
+    }));
+
+    const keys = { left: false, right: false };
+
+    /**
+     * ============================================================================
+     * 5. التحكم بلوحة المفاتيح واللمس + القفز الفيزيائي
+     * ============================================================================
+     */
+    function tryJump() {
+      if (gameState.status !== "playing" || !player.isGrounded) return;
+      player.vy = player.jumpVelocity;
+      player.isGrounded = false;
+      sound.playJump();
+      spawnParticles(player.x, height - getGroundHeight() - 4, "rgba(255, 248, 220, 0.75)", 7);
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
+      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W" || e.code === "Space") {
+        if (gameState.status === "playing") {
+          e.preventDefault();
+          tryJump();
+        }
+      }
+      if (e.key === "Escape" || e.key === "p" || e.key === "P") {
+        if (gameState.status === "playing") pauseGame();
+        else if (gameState.status === "paused") resumeGame();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
+    });
+
+    function bindTouchBtn(el, dirKey) {
+      const start = (e) => { e.preventDefault(); keys[dirKey] = true; el.classList.add("active"); };
+      const end = (e) => { e.preventDefault(); keys[dirKey] = false; el.classList.remove("active"); };
+      el.addEventListener("touchstart", start, { passive: false });
+      el.addEventListener("touchend", end, { passive: false });
+      el.addEventListener("touchcancel", end, { passive: false });
+      el.addEventListener("mousedown", start);
+      el.addEventListener("mouseup", end);
+      el.addEventListener("mouseleave", end);
+    }
+
+    bindTouchBtn(document.getElementById("touch-left"), "left");
+    bindTouchBtn(document.getElementById("touch-right"), "right");
+
+    const touchJumpEl = document.getElementById("touch-jump");
+    const triggerTouchJump = (e) => {
+      e.preventDefault();
+      touchJumpEl.classList.add("active");
+      tryJump();
+      setTimeout(() => touchJumpEl.classList.remove("active"), 150);
+    };
+    touchJumpEl.addEventListener("touchstart", triggerTouchJump, { passive: false });
+    touchJumpEl.addEventListener("mousedown", triggerTouchJump);
+
+    // دعم السحب باللمس على اللوحة لتحريك القط بسلاسة
+    let touchDragActive = false;
+    canvas.addEventListener("touchstart", (e) => {
+      if (gameState.status !== "playing") return;
+      touchDragActive = true;
+      const tx = e.touches[0].clientX;
+      player.facing = tx >= player.x ? 1 : -1;
+      player.x = Math.max(64, Math.min(width - 64, tx));
+    }, { passive: true });
+
+    canvas.addEventListener("touchmove", (e) => {
+      if (!touchDragActive || gameState.status !== "playing") return;
+      const tx = e.touches[0].clientX;
+      player.facing = tx >= player.x ? 1 : -1;
+      player.x = Math.max(64, Math.min(width - 64, tx));
+    }, { passive: true });
+
+    canvas.addEventListener("touchend", () => { touchDragActive = false; });
+
+    /**
+     * ============================================================================
+     * 6. إدارة الحصيلة الجانبية، HUD، والمستويات
+     * ============================================================================
+     */
+    function resetCollectedSidebar() {
+      gameState.collectedInLevel = [];
+      document.getElementById("collected-count").textContent = "0";
+      document.getElementById("collected-list").innerHTML =
+        '<div class="collected-empty">التقط الإجابات الصحيحة لتظهر هنا!</div>';
+    }
+
+    function addCollectedItem(text) {
+      gameState.collectedInLevel.unshift(text);
+      document.getElementById("collected-count").textContent = String(gameState.collectedInLevel.length);
+      const list = document.getElementById("collected-list");
+      const empty = list.querySelector(".collected-empty");
+      if (empty) empty.remove();
+
+      const itemEl = document.createElement("div");
+      itemEl.className = "collected-item";
+      itemEl.innerHTML = `<span>✅</span><span>${text}</span>`;
+      list.prepend(itemEl);
+    }
+
+    function updateHUD() {
+      document.getElementById("hud-score").textContent = String(gameState.score);
+      document.getElementById("hud-lives").textContent =
+        "❤️".repeat(Math.max(0, gameState.lives)) + "🖤".repeat(Math.max(0, gameState.maxLives - gameState.lives));
+      document.getElementById("hud-time").textContent = String(Math.max(0, Math.ceil(gameState.timeLeft)));
+
+      const comboPill = document.getElementById("combo-pill");
+      if (gameState.combo >= 2) {
+        comboPill.style.display = "flex";
+        document.getElementById("hud-combo").textContent = `x${Math.min(gameState.combo, 5)}`;
+      } else {
+        comboPill.style.display = "none";
+      }
+    }
+
+    function syncMuteButtons() {
+      const icon = sound.muted ? "🔇" : "🔊";
+      document.getElementById("btn-mute").textContent = icon;
+      document.getElementById("menu-mute-icon").textContent = icon;
+      document.getElementById("menu-mute-label").textContent = sound.muted ? "الصوت: مكتوم" : "الصوت: مفعّل";
+    }
+
+    function buildLevelsGrid() {
+      const grid = document.getElementById("levels-grid");
+      grid.innerHTML = "";
+      LEVELS.forEach((lvl, idx) => {
+        const tile = document.createElement("button");
+        tile.className = "level-tile";
+        tile.innerHTML = `
+          <div class="lv-num">المستوى ${lvl.level}</div>
+          <div class="lv-env">${lvl.envName}</div>
+          <div class="lv-task">${lvl.promptText}</div>
+        `;
+        tile.addEventListener("click", () => {
+          sound.init();
+          sound.playClick();
+          document.getElementById("levels-modal").classList.add("hidden");
+          startNewGame(idx);
+        });
+        grid.appendChild(tile);
+      });
+    }
+
+    function startNewGame(startLevelIdx = 0) {
+      sound.init();
+      sound.playClick();
+
+      gameState.score = 0;
+      gameState.lives = gameState.maxLives;
+      gameState.combo = 0;
+      gameState.maxCombo = 0;
+      gameState.correctCount = 0;
+      gameState.totalAttempts = 0;
+      gameState.mistakes = [];
+
+      player.x = width * 0.5;
+      player.y = height - getGroundHeight() - player.height;
+      player.vx = 0;
+      player.vy = 0;
+      player.isGrounded = true;
+      player.shieldTimer = 0;
+      player.eggSplatTimer = 0;
+      player.expression = "happy";
+      player.exprTimer = 0;
+
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("end-screen").classList.add("hidden");
+      document.getElementById("pause-screen").classList.add("hidden");
+      document.getElementById("hud").classList.remove("hidden");
+      document.getElementById("collected-panel").classList.remove("hidden");
+      document.getElementById("touch-controls").classList.remove("hidden");
+
+      loadLevel(startLevelIdx);
+    }
+
+    function backToMenu() {
+      sound.playClick();
+      sound.stopMusic();
+      gameState.status = "start";
+      fallingItems = [];
+      particles = [];
+      floatingTexts = [];
+      document.getElementById("hud").classList.add("hidden");
+      document.getElementById("collected-panel").classList.add("hidden");
+      document.getElementById("touch-controls").classList.add("hidden");
+      document.getElementById("countdown-overlay").classList.add("hidden");
+      document.getElementById("pause-screen").classList.add("hidden");
+      document.getElementById("end-screen").classList.add("hidden");
+      document.getElementById("start-screen").classList.remove("hidden");
+    }
+
+    function pauseGame() {
+      sound.playClick();
+      gameState.status = "paused";
+      sound.stopMusic();
+      document.getElementById("pause-screen").classList.remove("hidden");
+    }
+
+    function resumeGame() {
+      sound.playClick();
+      document.getElementById("pause-screen").classList.add("hidden");
+      gameState.status = "playing";
+      sound.startMusic();
+    }
+
+    function finishCountdownAndStartLevel() {
+      if (gameState.status !== "countdown") return;
+      document.getElementById("countdown-overlay").classList.add("hidden");
+      gameState.status = "playing";
+      sound.playCountdownGo();
+      sound.startMusic();
+    }
+
+    function loadLevel(index) {
+      gameState.levelIndex = index;
+      const lvl = LEVELS[index];
+      gameState.timeLeft = lvl.duration;
+      gameState.countdownLeft = 7.0;
+      gameState.lastCountdownSec = 8;
+      gameState.spawnTimer = 0.45;
+      gameState.lastSecondTick = 99;
+      gameState.status = "countdown";
+      sound.stopMusic();
+
+      fallingItems = [];
+      particles = [];
+      floatingTexts = [];
+      player.eggSplatTimer = 0;
+      player.vy = 0;
+      player.isGrounded = true;
+      player.y = height - getGroundHeight() - player.height;
+
+      resetCollectedSidebar();
+
+      document.getElementById("mission-env").textContent = `${lvl.envName} • المستوى ${lvl.level}`;
+      document.getElementById("mission-prompt").textContent = lvl.promptText;
+      document.getElementById("pause-mission-reminder").textContent = lvl.promptText;
+
+      document.getElementById("cd-env").textContent = `بيئة اللعب: ${lvl.envName}`;
+      document.getElementById("cd-level").textContent = `المستوى ${lvl.level} من ${LEVELS.length} — استعد للتحدي!`;
+      document.getElementById("cd-mission").textContent = lvl.promptText;
+      document.getElementById("cd-tip").textContent = lvl.tip;
+      document.getElementById("countdown-number").textContent = "7";
+      document.getElementById("cd-ring").style.strokeDashoffset = "0";
+      document.getElementById("countdown-overlay").classList.remove("hidden");
+
+      updateHUD();
+    }
+
+    function finishGame(isVictory) {
+      gameState.status = isVictory ? "victory" : "gameover";
+      sound.stopMusic();
+      if (isVictory) sound.playLevelUp();
+      else sound.playWrong();
+
+      document.getElementById("hud").classList.add("hidden");
+      document.getElementById("collected-panel").classList.add("hidden");
+      document.getElementById("touch-controls").classList.add("hidden");
+      document.getElementById("countdown-overlay").classList.add("hidden");
+
+      document.getElementById("end-emoji").textContent = isVictory ? "🏆" : "🐱";
+      document.getElementById("end-title").textContent = isVictory ? "أحسنت يا بطل النحو!" : "انتهت المحاولات!";
+      document.getElementById("end-subtitle").textContent = isVictory
+        ? "لقد أتممت جميع العوالم الستة وأثبتّ مهارتك في الأفعال وعلاماتها!"
+        : "محاولة رائعة! راجع المفاهيم التالية وجرّب مغامرة جديدة.";
+
+      const accuracy = gameState.totalAttempts > 0
+        ? Math.round((gameState.correctCount / gameState.totalAttempts) * 100)
+        : 100;
+
+      document.getElementById("final-score").textContent = String(gameState.score);
+      document.getElementById("final-accuracy").textContent = `${accuracy}%`;
+      document.getElementById("final-caught").textContent = String(gameState.correctCount);
+
+      const mistakesBox = document.getElementById("mistakes-container");
+      const mistakesList = document.getElementById("mistakes-items");
+      mistakesList.innerHTML = "";
+
+      if (gameState.mistakes.length > 0) {
+        mistakesBox.classList.remove("hidden");
+        gameState.mistakes.forEach((m) => {
+          const row = document.createElement("div");
+          row.className = "mistake-row";
+          row.innerHTML = `<strong>«${m.text}»</strong> — ${m.hint} <br/><span style="color:#fde68a; font-size:0.82rem;">المطلوب وقتها: ${m.mission}</span>`;
+          mistakesList.appendChild(row);
+        });
+      } else {
+        mistakesBox.classList.add("hidden");
+      }
+
+      document.getElementById("end-screen").classList.remove("hidden");
+    }
+
+    /**
+     * ============================================================================
+     * 7. توليد العناصر الساقطة (بطاقات الأفعال/العلامات + البيض المتصاعد + النجوم)
+     * ============================================================================
+     */
+    function getSafeSpawnX(itemWidth) {
+      const panelReserveLeft = width > 768 ? 245 : 175;
+      const minX = Math.min(width - itemWidth / 2 - 20, panelReserveLeft + itemWidth / 2);
+      const maxX = Math.max(minX + 40, width - itemWidth / 2 - 26);
+      return minX + Math.random() * (maxX - minX);
+    }
+
+    function spawnFallingItem() {
+      const lvl = LEVELS[gameState.levelIndex];
+      const roll = Math.random();
+
+      // 1) سقوط بيضة أو أكثر تدريجيًا حسب المستوى
+      if (roll < lvl.eggChance) {
+        const count = 1 + Math.floor(Math.random() * lvl.eggBurstMax);
+        for (let i = 0; i < count; i++) {
+          fallingItems.push({
+            kind: "egg",
+            x: getSafeSpawnX(44),
+            y: -40 - i * 65,
+            width: 38,
+            height: 46,
+            vy: lvl.fallSpeedMin + 25 + Math.random() * (lvl.fallSpeedMax - lvl.fallSpeedMin),
+            vx: (Math.random() - 0.5) * 30,
+            rot: (Math.random() - 0.5) * 0.4,
+            rotSpeed: (Math.random() - 0.5) * 2.5
+          });
+        }
+        return;
+      }
+
+      // 2) نجمة ذهبية تمنح درعًا ونقاطًا إضافية
+      if (roll < lvl.eggChance + lvl.starChance) {
+        fallingItems.push({
+          kind: "star",
+          x: getSafeSpawnX(48),
+          y: -45,
+          width: 46,
+          height: 46,
+          vy: lvl.fallSpeedMin + 15 + Math.random() * 45,
+          vx: 0,
+          rot: 0,
+          rotSpeed: 2.2
+        });
+        return;
+      }
+
+      // 3) بطاقة فعل أو علامة (صحيحة بنسبة 58% لضمان وتيرة ممتعة)
+      const isCorrect = Math.random() < 0.58;
+      const pool = EDUCATIONAL_BANK[lvl.mode];
+      const types = ["past", "present", "imperative"];
+      let chosenType = lvl.targetType;
+      if (!isCorrect) {
+        const others = types.filter((t) => t !== lvl.targetType);
+        chosenType = others[Math.floor(Math.random() * others.length)];
+      }
+
+      const list = pool[chosenType];
+      const entry = list[Math.floor(Math.random() * list.length)];
+      const cardW = Math.max(122, Math.min(225, entry.text.length * 10.5 + 38));
+
+      fallingItems.push({
+        kind: "card",
+        text: entry.text,
+        hint: entry.hint,
+        isCorrect,
+        x: getSafeSpawnX(cardW),
+        y: -50,
+        width: cardW,
+        height: 50,
+        vy: lvl.fallSpeedMin + Math.random() * (lvl.fallSpeedMax - lvl.fallSpeedMin),
+        vx: (Math.random() - 0.5) * 24,
+        swayPhase: Math.random() * Math.PI * 2
+      });
+    }
+
+    function spawnParticles(x, y, color, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 70 + Math.random() * 210;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 60,
+          size: 4 + Math.random() * 5,
+          color,
+          life: 0.45 + Math.random() * 0.35,
+          maxLife: 0.8
+        });
+      }
+    }
+
+    function addFloatingText(x, y, text, color = "#fde047", size = 22) {
+      floatingTexts.push({ x, y, text, color, size, life: 1.15, maxLife: 1.15 });
+    }
+
+    function triggerShake(intensity = 7, duration = 0.22) {
+      gameState.shakeIntensity = intensity;
+      gameState.shakeTime = duration;
+    }
+
+    /**
+     * ============================================================================
+     * 8. تحديث الفيزياء ومنطق اللعب (Update Loop)
+     * ============================================================================
+     */
+    function update(dt) {
+      for (const c of clouds) {
+        c.x += c.speed * dt;
+        if (c.x > width + 160) c.x = -160;
+      }
+
+      // معالجة شاشة العد التنازلي لمدة 7 ثوان قبل بدء المستوى
+      if (gameState.status === "countdown") {
+        gameState.countdownLeft -= dt;
+        const sec = Math.max(1, Math.ceil(gameState.countdownLeft));
+        const ringCircumference = 295.3;
+        const progress = Math.max(0, Math.min(1, gameState.countdownLeft / 7.0));
+        document.getElementById("cd-ring").style.strokeDashoffset = String(ringCircumference * (1 - progress));
+
+        if (sec !== gameState.lastCountdownSec && gameState.countdownLeft > 0) {
+          gameState.lastCountdownSec = sec;
+          document.getElementById("countdown-number").textContent = String(sec);
+          sound.playTick();
+        }
+
+        if (gameState.countdownLeft <= 0) {
+          finishCountdownAndStartLevel();
+        }
+        return;
+      }
+
+      if (gameState.status !== "playing") return;
+
+      const lvl = LEVELS[gameState.levelIndex];
+
+      // مؤقت المستوى
+      gameState.timeLeft -= dt;
+      const ceilSec = Math.ceil(gameState.timeLeft);
+      if (ceilSec <= 5 && ceilSec > 0 && ceilSec !== gameState.lastSecondTick) {
+        gameState.lastSecondTick = ceilSec;
+        sound.playTick();
+      }
+      if (gameState.timeLeft <= 0) {
+        if (gameState.levelIndex + 1 < LEVELS.length) {
+          sound.playLevelUp();
+          loadLevel(gameState.levelIndex + 1);
+        } else {
+          finishGame(true);
+        }
+        return;
+      }
+
+      // مؤقتات شخصية القط
+      if (player.catchBounce > 0) player.catchBounce = Math.max(0, player.catchBounce - dt * 5);
+      if (player.shieldTimer > 0) player.shieldTimer = Math.max(0, player.shieldTimer - dt);
+      if (player.eggSplatTimer > 0) player.eggSplatTimer = Math.max(0, player.eggSplatTimer - dt);
+      if (player.exprTimer > 0) {
+        player.exprTimer -= dt;
+        if (player.exprTimer <= 0) player.expression = "happy";
+      }
+      if (gameState.shakeTime > 0) gameState.shakeTime = Math.max(0, gameState.shakeTime - dt);
+
+      // حركة القط الأفقية بتسارع واحتكاك سلس
+      const moveDir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+      if (moveDir !== 0) {
+        player.facing = moveDir;
+        player.vx += moveDir * player.accel * dt;
+        const speedCap = player.isGrounded ? player.maxSpeed : player.maxSpeed * 1.15;
+        player.vx = Math.max(-speedCap, Math.min(speedCap, player.vx));
+      } else {
+        const frictionStep = player.friction * dt;
+        if (Math.abs(player.vx) <= frictionStep) player.vx = 0;
+        else player.vx -= Math.sign(player.vx) * frictionStep;
+      }
+
+      player.x += player.vx * dt;
+      const leftLimit = 62;
+      const rightLimit = width - 62;
+      if (player.x < leftLimit) { player.x = leftLimit; player.vx = 0; }
+      if (player.x > rightLimit) { player.x = rightLimit; player.vx = 0; }
+
+      // فيزياء القفز والجاذبية
+      const restY = height - getGroundHeight() - player.height;
+      if (!player.isGrounded) {
+        player.vy += player.gravity * dt;
+        player.y += player.vy * dt;
+        if (player.y >= restY) {
+          player.y = restY;
+          player.vy = 0;
+          player.isGrounded = true;
+          spawnParticles(player.x, height - getGroundHeight() - 2, "rgba(255, 248, 220, 0.55)", 5);
+        }
+      } else {
+        player.y = restY;
+      }
+
+      player.animTime = Math.abs(player.vx) > 25 && player.isGrounded ? player.animTime + dt * 13 : 0;
+
+      // توليد العناصر
+      gameState.spawnTimer -= dt;
+      if (gameState.spawnTimer <= 0) {
+        spawnFallingItem();
+        gameState.spawnTimer = lvl.spawnInterval * (0.84 + Math.random() * 0.32);
+      }
+
+      // تحديث العناصر الساقطة والتصادم
+      const groundY = height - getGroundHeight();
+      // أثناء القفز يتقلص صندوق الالتقاط قليلًا لتسهيل تفادي البيض والعناصر غير المرغوبة
+      const jumpDodgeShrink = player.isGrounded ? 0 : 14;
+      const catchBox = {
+        left: player.x - (52 - jumpDodgeShrink),
+        right: player.x + (52 - jumpDodgeShrink),
+        top: player.y - 4,
+        bottom: player.y + player.height * 0.65
+      };
+
+      for (let i = fallingItems.length - 1; i >= 0; i--) {
+        const item = fallingItems[i];
+        item.y += item.vy * dt;
+        if (item.kind === "card") {
+          item.swayPhase += dt * 2.5;
+          item.x += (item.vx + Math.sin(item.swayPhase) * 20) * dt;
+        } else {
+          item.x += item.vx * dt;
+          item.rot += item.rotSpeed * dt;
+        }
+
+        // إبقاء العنصر داخل الشاشة
+        if (item.x < item.width / 2 + 12) item.x = item.width / 2 + 12;
+        if (item.x > width - item.width / 2 - 12) item.x = width - item.width / 2 - 12;
+
+        // فحص التصادم مع سلة القط
+        const hit =
+          item.x + item.width / 2 > catchBox.left &&
+          item.x - item.width / 2 < catchBox.right &&
+          item.y + item.height / 2 > catchBox.top &&
+          item.y - item.height / 2 < catchBox.bottom;
+
+        if (hit) {
+          handleItemCatch(item, lvl);
+          fallingItems.splice(i, 1);
+          continue;
+        }
+
+        // ارتطام بالأرض
+        if (item.y - item.height / 2 > groundY) {
+          if (item.kind === "egg") {
+            spawnParticles(item.x, groundY - 4, "#fde047", 6);
+            spawnParticles(item.x, groundY - 4, "#ffffff", 5);
+          }
+          fallingItems.splice(i, 1);
+        }
+      }
+
+      // تحديث الجسيمات
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.vy += 420 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      // تحديث النصوص العائمة
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 55 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+      }
+
+      updateHUD();
+    }
+
+    function handleItemCatch(item, lvl) {
+      if (item.kind === "star") {
+        sound.playStar();
+        gameState.score += 50;
+        player.shieldTimer = 6.0;
+        player.catchBounce = 1;
+        player.expression = "yay";
+        player.exprTimer = 0.8;
+        spawnParticles(item.x, item.y, "#fde047", 22);
+        addFloatingText(item.x, item.y - 10, "⭐ +50 ودرع حماية!", "#fde047", 22);
+        return;
+      }
+
+      if (item.kind === "egg") {
+        if (player.shieldTimer > 0) {
+          sound.playClick();
+          spawnParticles(item.x, item.y, "#38bdf8", 12);
+          addFloatingText(item.x, item.y - 10, "🛡️ الدرع حماك من البيضة!", "#7dd3fc", 19);
+          return;
+        }
+        sound.playEggSplat();
+        gameState.score = Math.max(0, gameState.score - 10);
+        player.eggSplatTimer = 2.4;
+        player.expression = "egged";
+        player.exprTimer = 1.6;
+        triggerShake(6, 0.18);
+        spawnParticles(item.x, item.y, "#fde047", 14);
+        spawnParticles(item.x, item.y, "#ffffff", 10);
+        addFloatingText(item.x, item.y - 14, "🍳 أوبس! -10 نقاط", "#fbbf24", 21);
+        return;
+      }
+
+      // بطاقة فعل أو علامة
+      gameState.totalAttempts++;
+      if (item.isCorrect) {
+        gameState.correctCount++;
+        gameState.combo++;
+        if (gameState.combo > gameState.maxCombo) gameState.maxCombo = gameState.combo;
+        const mult = Math.min(gameState.combo, 5);
+        const pts = 20 * mult;
+        gameState.score += pts;
+        player.catchBounce = 1;
+        player.expression = "yay";
+        player.exprTimer = 0.7;
+        sound.playCorrect(gameState.combo);
+        addCollectedItem(item.text);
+        spawnParticles(item.x, item.y, "#4ade80", 16);
+        addFloatingText(item.x, item.y - 10, `✅ +${pts}`, "#4ade80", 24);
+      } else {
+        if (player.shieldTimer > 0) {
+          player.shieldTimer = 0;
+          sound.playClick();
+          spawnParticles(item.x, item.y, "#38bdf8", 16);
+          addFloatingText(item.x, item.y - 10, `🛡️ الدرع أنقذك! (${item.hint})`, "#7dd3fc", 18);
+          return;
+        }
+        gameState.combo = 0;
+        gameState.lives--;
+        player.expression = "oops";
+        player.exprTimer = 0.9;
+        sound.playWrong();
+        triggerShake(9, 0.25);
+        spawnParticles(item.x, item.y, "#f87171", 16);
+        addFloatingText(item.x, item.y - 12, `❌ ${item.hint}`, "#fca5a5", 19);
+
+        gameState.mistakes.push({
+          text: item.text,
+          hint: item.hint,
+          mission: lvl.promptText
+        });
+
+        if (gameState.lives <= 0) {
+          finishGame(false);
+        }
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 9. رسم البيئات الست المتنوعة وشخصية القط الكرتوني
+     * ============================================================================
+     */
+    function drawCloud(x, y, scale, alpha = 0.85) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(0, 0, 26, 0, Math.PI * 2);
+      ctx.arc(28, -8, 32, 0, Math.PI * 2);
+      ctx.arc(60, 0, 24, 0, Math.PI * 2);
+      ctx.arc(30, 10, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawEnvironment(envId) {
+      const groundH = getGroundHeight();
+      const groundY = height - groundH;
+
+      // 1) ساحة المنزل الريفية
+      if (envId === "barn") {
+        const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+        sky.addColorStop(0, "#1f6e50");
+        sky.addColorStop(1, "#2b8a64");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, width, groundY);
+
+        // ألواح خشبية ريفية في الخلفية
+        ctx.strokeStyle = "rgba(15, 58, 40, 0.45)";
+        ctx.lineWidth = 3;
+        for (let x = 0; x < width; x += 72) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, groundY);
+          ctx.stroke();
+        }
+
+        // نافذة ريفية تطل على التلال
+        const winW = Math.min(200, width * 0.22);
+        const winH = Math.min(155, height * 0.24);
+        const winX = width * 0.72;
+        const winY = height * 0.26;
+        ctx.fillStyle = "#164e36";
+        ctx.beginPath();
+        ctx.roundRect(winX - 14, winY - 14, winW + 28, winH + 28, 14);
+        ctx.fill();
+        ctx.fillStyle = "#fef08a";
+        ctx.fillRect(winX, winY, winW, winH);
+        ctx.fillStyle = "#ea580c";
+        ctx.beginPath();
+        ctx.moveTo(winX, winY + winH);
+        ctx.quadraticCurveTo(winX + winW * 0.35, winY + winH * 0.2, winX + winW * 0.75, winY + winH);
+        ctx.fill();
+        ctx.fillStyle = "#c2410c";
+        ctx.beginPath();
+        ctx.moveTo(winX + winW * 0.35, winY + winH);
+        ctx.quadraticCurveTo(winX + winW * 0.75, winY + winH * 0.15, winX + winW, winY + winH);
+        ctx.fill();
+
+        // أرضية خشبية دافئة
+        const floor = ctx.createLinearGradient(0, groundY, 0, height);
+        floor.addColorStop(0, "#d97706");
+        floor.addColorStop(1, "#92400e");
+        ctx.fillStyle = floor;
+        ctx.fillRect(0, groundY, width, groundH);
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillRect(0, groundY, width, 6);
+        return;
+      }
+
+      // 2) الغابة المسحورة
+      if (envId === "forest") {
+        const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+        sky.addColorStop(0, "#1e3a8a");
+        sky.addColorStop(0.55, "#0d9488");
+        sky.addColorStop(1, "#6ee7b7");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, width, groundY);
+
+        clouds.forEach((c) => drawCloud(c.x, c.y, c.scale, 0.55));
+
+        // أشجار صنوبر متعددة الطبقات
+        for (let x = 30; x < width + 80; x += 110) {
+          const treeH = 120 + (x % 3) * 35;
+          ctx.fillStyle = "#78350f";
+          ctx.fillRect(x - 10, groundY - 38, 20, 38);
+          ctx.fillStyle = "#065f46";
+          ctx.beginPath();
+          ctx.moveTo(x, groundY - treeH);
+          ctx.lineTo(x - 48, groundY - 30);
+          ctx.lineTo(x + 48, groundY - 30);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#047857";
+          ctx.beginPath();
+          ctx.moveTo(x, groundY - treeH - 25);
+          ctx.lineTo(x - 36, groundY - treeH * 0.52);
+          ctx.lineTo(x + 36, groundY - treeH * 0.52);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.fillStyle = "#15803d";
+        ctx.fillRect(0, groundY, width, groundH);
+        ctx.fillStyle = "#4ade80";
+        ctx.fillRect(0, groundY, width, 12);
+        return;
+      }
+
+      // 3) المزرعة المشمسة
+      if (envId === "farm") {
+        const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+        sky.addColorStop(0, "#0284c7");
+        sky.addColorStop(1, "#bae6fd");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, width, groundY);
+
+        // شمس مشرقة
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.arc(width - 110, 105, 42, 0, Math.PI * 2);
+        ctx.fill();
+        clouds.forEach((c) => drawCloud(c.x, c.y, c.scale, 0.9));
+
+        // تلال خضراء وسياج خشبي
+        ctx.fillStyle = "#65a30d";
+        ctx.beginPath();
+        ctx.ellipse(width * 0.3, groundY + 15, width * 0.45, 95, 0, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = "#84cc16";
+        ctx.beginPath();
+        ctx.ellipse(width * 0.78, groundY + 15, width * 0.42, 85, 0, Math.PI, 0);
+        ctx.fill();
+
+        ctx.fillStyle = "#a16207";
+        ctx.fillRect(0, groundY - 26, width, 8);
+        for (let x = 20; x < width; x += 65) {
+          ctx.fillRect(x, groundY - 42, 12, 42);
+        }
+
+        ctx.fillStyle = "#92400e";
+        ctx.fillRect(0, groundY, width, groundH);
+        ctx.fillStyle = "#4ade80";
+        ctx.fillRect(0, groundY, width, 16);
+        return;
+      }
+
+      // 4) شاطئ الجزيرة
+      if (envId === "beach") {
+        const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+        sky.addColorStop(0, "#0ea5e9");
+        sky.addColorStop(1, "#fef08a");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, width, groundY);
+
+        clouds.forEach((c) => drawCloud(c.x, c.y, c.scale, 0.85));
+
+        // بحر فيروزي
+        ctx.fillStyle = "#06b6d4";
+        ctx.fillRect(0, groundY - 68, width, 68);
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.fillRect(0, groundY - 10, width, 6);
+
+        // رمال ذهبية
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(0, groundY, width, groundH);
+        ctx.fillStyle = "#fde68a";
+        ctx.fillRect(0, groundY, width, 14);
+        return;
+      }
+
+      // 5) واحة الصحراء الذهبية
+      if (envId === "desert") {
+        const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+        sky.addColorStop(0, "#7c2d12");
+        sky.addColorStop(0.55, "#ea580c");
+        sky.addColorStop(1, "#fcd34d");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, width, groundY);
+
+        // شمس الغروب
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(width * 0.5, groundY - 70, 58, 0, Math.PI * 2);
+        ctx.fill();
+
+        // كثبان رملية
+        ctx.fillStyle = "#d97706";
+        ctx.beginPath();
+        ctx.ellipse(width * 0.25, groundY + 10, width * 0.4, 85, 0, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = "#b45309";
+        ctx.beginPath();
+        ctx.ellipse(width * 0.75, groundY + 10, width * 0.45, 100, 0, Math.PI, 0);
+        ctx.fill();
+
+        ctx.fillStyle = "#92400e";
+        ctx.fillRect(0, groundY, width, groundH);
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillRect(0, groundY, width, 10);
+        return;
+      }
+
+      // 6) قلعة السحاب السحرية
+      const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+      sky.addColorStop(0, "#312e81");
+      sky.addColorStop(0.55, "#6d28d9");
+      sky.addColorStop(1, "#f472b6");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, width, groundY);
+
+      // نجوم متلألئة
+      ctx.fillStyle = "#fef08a";
+      for (let i = 0; i < 28; i++) {
+        const sx = (i * 137) % width;
+        const sy = 35 + ((i * 73) % (groundY * 0.65));
+        ctx.beginPath();
+        ctx.arc(sx, sy, (i % 3) + 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      clouds.forEach((c) => drawCloud(c.x, c.y, c.scale, 0.4));
+
+      // أرضية حجرية سحرية
+      ctx.fillStyle = "#4c1d95";
+      ctx.fillRect(0, groundY, width, groundH);
+      ctx.fillStyle = "#c084fc";
+      ctx.fillRect(0, groundY, width, 12);
+    }
+
+    function drawCatPlayer() {
+      const bounce = Math.sin(player.catchBounce * Math.PI) * 10;
+      const runBob = player.isGrounded ? Math.abs(Math.sin(player.animTime)) * 5 : 0;
+      const tilt = (player.vx / player.maxSpeed) * 0.08;
+
+      ctx.save();
+      ctx.translate(player.x, player.y + player.height * 0.5 - bounce - runBob);
+      ctx.rotate(tilt);
+
+      // ظل القط الديناميكي على الأرض
+      const restY = height - getGroundHeight() - player.height;
+      const airHeight = Math.max(0, restY - player.y);
+      const shadowScale = Math.max(0.42, 1 - airHeight / 260);
+      ctx.fillStyle = `rgba(0, 0, 0, ${0.3 * shadowScale})`;
+      ctx.beginPath();
+      ctx.ellipse(0, player.height * 0.5 + bounce + runBob + airHeight, 46 * shadowScale, 11 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // هالة الدرع عند التقاط النجمة
+      if (player.shieldTimer > 0) {
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
+        ctx.lineWidth = 4;
+        ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
+        ctx.beginPath();
+        ctx.arc(0, 0, 62, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // ذيل القط المتمايل
+      const tailWag = Math.sin(performance.now() * 0.008) * 10;
+      ctx.strokeStyle = "#f97316";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-26 * player.facing, 18);
+      ctx.quadraticCurveTo(-48 * player.facing, 4 + tailWag, -42 * player.facing, -16 + tailWag);
+      ctx.stroke();
+
+      // أرجل القط المتحركة
+      const legSwing = player.isGrounded ? Math.sin(player.animTime) * 11 : 8;
+      const legLift = player.isGrounded ? 0 : -6;
+      ctx.fillStyle = "#2563eb";
+      ctx.beginPath();
+      ctx.roundRect(-20 + legSwing, 20 + legLift, 15, 22, 7);
+      ctx.roundRect(5 - legSwing, 20 + legLift, 15, 22, 7);
+      ctx.fill();
+
+      // جسم القط (أوفرول أزرق)
+      ctx.fillStyle = "#ea580c";
+      ctx.beginPath();
+      ctx.ellipse(0, 8, 28, 26, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#2563eb";
+      ctx.beginPath();
+      ctx.roundRect(-22, 2, 44, 24, 10);
+      ctx.fill();
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.arc(-11, 8, 3.5, 0, Math.PI * 2);
+      ctx.arc(11, 8, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // رأس القط الكرتوني
+      ctx.fillStyle = "#fb923c";
+      ctx.beginPath();
+      ctx.ellipse(0, -18, 28, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // أذنا القط
+      ctx.beginPath();
+      ctx.moveTo(-22, -32);
+      ctx.lineTo(-27, -50);
+      ctx.lineTo(-8, -38);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(22, -32);
+      ctx.lineTo(27, -50);
+      ctx.lineTo(8, -38);
+      ctx.closePath();
+      ctx.fill();
+
+      // عينا القط
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.ellipse(-9, -21, 7, 9, 0, 0, Math.PI * 2);
+      ctx.ellipse(9, -21, 7, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.arc(-9 + player.facing * 2, -23, 3.6, 0, Math.PI * 2);
+      ctx.arc(9 + player.facing * 2, -23, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // الأنف والفم حسب التعبير
+      ctx.fillStyle = "#be123c";
+      ctx.beginPath();
+      ctx.arc(0, -12, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#451a03";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      if (player.expression === "oops" || player.expression === "egged") {
+        ctx.arc(0, -4, 5, 0, Math.PI * 2);
+      } else {
+        ctx.arc(0, -8, 7, 0.15 * Math.PI, 0.85 * Math.PI);
+      }
+      ctx.stroke();
+
+      // أثر صفار البيض فوق رأس القط عند التقاط بيضة!
+      if (player.eggSplatTimer > 0) {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+        ctx.beginPath();
+        ctx.ellipse(0, -40, 22, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.arc(2, -41, 8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // السلة الخشبية المنسوجة التي يحملها القط للأعلى قليلًا
+      const bx = player.facing * 14;
+      const by = 4;
+      ctx.fillStyle = "#b45309";
+      ctx.strokeStyle = "#451a03";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(bx - 36, by - 8);
+      ctx.lineTo(bx + 36, by - 8);
+      ctx.lineTo(bx + 28, by + 18);
+      ctx.lineTo(bx - 28, by + 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // حافة السلة العلوية
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath();
+      ctx.roundRect(bx - 40, by - 14, 80, 10, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawFallingItem(item) {
+      ctx.save();
+      ctx.translate(item.x, item.y);
+
+      if (item.kind === "egg") {
+        ctx.rotate(item.rot);
+        const grad = ctx.createRadialGradient(-5, -8, 3, 0, 0, 24);
+        grad.addColorStop(0, "#ffffff");
+        grad.addColorStop(0.75, "#fef3c7");
+        grad.addColorStop(1, "#d97706");
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = "#78350f";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 17, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      if (item.kind === "star") {
+        ctx.rotate(item.rot);
+        ctx.fillStyle = "#fde047";
+        ctx.strokeStyle = "#b45309";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+          const x = Math.cos(a) * 21;
+          const y = Math.sin(a) * 21;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      // بطاقة الفعل أو العلامة (عالية التباين وسهلة القراءة الفورية)
+      const hw = item.width / 2;
+      const hh = item.height / 2;
+      const grad = ctx.createLinearGradient(0, -hh, 0, hh);
+      grad.addColorStop(0, "#fffbeb");
+      grad.addColorStop(1, "#fde68a");
+
+      ctx.shadowColor = "rgba(0, 0, 0, 0.38)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 5;
+
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = "#b45309";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-hw, -hh, item.width, item.height, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.shadowColor = "transparent";
+      ctx.fillStyle = "#291408";
+      ctx.font = "900 20px 'Cairo', Tahoma, Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(item.text, 0, 2);
+
+      ctx.restore();
+    }
+
+    function render() {
+      ctx.save();
+      if (gameState.shakeTime > 0) {
+        const dx = (Math.random() - 0.5) * gameState.shakeIntensity * 2;
+        const dy = (Math.random() - 0.5) * gameState.shakeIntensity * 2;
+        ctx.translate(dx, dy);
+      }
+
+      const envId = LEVELS[gameState.levelIndex]?.envId || "barn";
+      drawEnvironment(envId);
+
+      // رسم العناصر الساقطة
+      for (const item of fallingItems) {
+        drawFallingItem(item);
+      }
+
+      // رسم القط دائمًا ليكون ظاهرًا بوضوح
+      drawCatPlayer();
+
+      // رسم الجسيمات
+      for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // رسم النصوص العائمة
+      for (const ft of floatingTexts) {
+        ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+        ctx.font = `900 ${ft.size}px 'Cairo', Tahoma, Arial`;
+        ctx.textAlign = "center";
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.75)";
+        ctx.lineWidth = 4;
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.restore();
+    }
+
+    function gameLoop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+      lastTime = timestamp;
+
+      update(dt);
+      render();
+      requestAnimationFrame(gameLoop);
+    }
+
+    /**
+     * ============================================================================
+     * 10. ربط أزرار الواجهة وتشغيل اللعبة عند تحميل الصفحة
+     * ============================================================================
+     */
+    document.getElementById("btn-start").addEventListener("click", () => startNewGame(0));
+    document.getElementById("btn-skip-countdown").addEventListener("click", () => {
+      sound.init();
+      finishCountdownAndStartLevel();
+    });
+    document.getElementById("btn-open-levels").addEventListener("click", () => {
+      sound.init();
+      sound.playClick();
+      document.getElementById("levels-modal").classList.remove("hidden");
+    });
+    document.getElementById("btn-close-levels").addEventListener("click", () => {
+      sound.playClick();
+      document.getElementById("levels-modal").classList.add("hidden");
+    });
+    document.getElementById("btn-open-guide").addEventListener("click", () => {
+      sound.init();
+      sound.playClick();
+      document.getElementById("guide-modal").classList.remove("hidden");
+    });
+    document.getElementById("btn-close-guide").addEventListener("click", () => {
+      sound.playClick();
+      document.getElementById("guide-modal").classList.add("hidden");
+    });
+
+    const handleMuteToggle = () => {
+      sound.init();
+      sound.toggleMute();
+      syncMuteButtons();
+    };
+    document.getElementById("btn-menu-mute").addEventListener("click", handleMuteToggle);
+    document.getElementById("btn-mute").addEventListener("click", handleMuteToggle);
+
+    document.getElementById("btn-pause").addEventListener("click", pauseGame);
+    document.getElementById("btn-resume").addEventListener("click", resumeGame);
+    document.getElementById("btn-restart-pause").addEventListener("click", () => startNewGame(0));
+    document.getElementById("btn-back-menu-pause").addEventListener("click", backToMenu);
+    document.getElementById("btn-replay").addEventListener("click", () => startNewGame(0));
+    document.getElementById("btn-back-menu-end").addEventListener("click", backToMenu);
+
+    window.addEventListener("resize", resizeCanvas);
+
+    window.onload = function () {
+      resizeCanvas();
+      buildLevelsGrid();
+      syncMuteButtons();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
